@@ -19,7 +19,10 @@ const COURSE_LABELS = {
   mixed: 'Μεικτό (Mixed)',
   dental_surgery: 'Οδοντική Χειρουργική',
   periodontology: 'Περιοδοντολογία',
-  endodontics: 'Ενδοδοντολογία'
+  endodontics: 'Ενδοδοντολογία',
+  radiology: 'Ακτινοδιαγνωστική',
+  exodontia: 'Εξακτική',
+  stomatology: 'Στοματολογία'
 };
 
 let allQuestions = [];
@@ -96,12 +99,20 @@ function initializeApp() {
 
 function updateCourseFilterOptions(filePath) {
   const isMixed = filePath.includes('questions-data-mixed.js');
+  const isNew = filePath.includes('new-questions-data-original.js');
   
   if (isMixed) {
     // Show only mixed option
     courseFilterEl.innerHTML = `
       <option value="all">Όλα τα μαθήματα</option>
       <option value="mixed">Μεικτό (Mixed)</option>
+    `;
+  } else if (isNew) {
+    courseFilterEl.innerHTML = `
+      <option value="all">Όλα τα μαθήματα</option>
+      <option value="radiology">Ακτινοδιαγνωστική</option>
+      <option value="exodontia">Εξακτική</option>
+      <option value="stomatology">Στοματολογία</option>
     `;
   } else {
     // Show all course options
@@ -199,15 +210,12 @@ function createExamSet(courseFilter) {
     return shuffle(mixedQuestions).slice(0, Math.min(150, mixedQuestions.length));
   }
 
-  const ds = allQuestions.filter((q) => q.courseId === 'dental_surgery');
-  const pe = allQuestions.filter((q) => q.courseId === 'periodontology');
-  const en = allQuestions.filter((q) => q.courseId === 'endodontics');
-
-  const exam = [
-    ...shuffle(ds).slice(0, Math.min(required, ds.length)),
-    ...shuffle(pe).slice(0, Math.min(required, pe.length)),
-    ...shuffle(en).slice(0, Math.min(required, en.length))
-  ];
+  // Take `required` random questions from each course present in the dataset
+  const courseIds = [...new Set(allQuestions.map((q) => q.courseId))];
+  const exam = courseIds.flatMap((courseId) => {
+    const pool = allQuestions.filter((q) => q.courseId === courseId);
+    return shuffle(pool).slice(0, Math.min(required, pool.length));
+  });
 
   return shuffle(exam);
 }
